@@ -2,7 +2,11 @@
 | :exclamation:  NOTE: This is a proposal to modify how we represent reductions in our IR. It does not reflect the current state of nvFuser. |
 |--------------------------------------------------------------------------------------------------------------------------------------------|
 
-# Background
+# Summary
+
+Currently, we only allow two types of reductions: `ReductionOp`, which folds an arbitrary `BinaryOp`, and `WelfordOp`, a specific type of fold that simultaneously computes the mean, variance, and number of elements reduced in a single pass. Specifically, we cannot compute argmax, single-pass softmax denominator, or weighted Welford without extensive modifications to nvFuser for each additional operation.
+
+This document is a proposal for a new more general reduction representation that covers all these cases as well as horizontal and vertical grouping. It does so in a way that leverages our existing indexing and codegen machinery and will drastically reduce the amount of runtime code we need to include by moving all reductions into the main kernel function.
 
 # Proposal
 
