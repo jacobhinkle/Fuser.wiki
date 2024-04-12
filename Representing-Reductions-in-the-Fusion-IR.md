@@ -8,6 +8,9 @@ Currently, we only allow two types of reductions: `ReductionOp`, which folds an 
 
 This document is a proposal for a new more general reduction representation that covers all these cases as well as horizontal and vertical grouping. It does so in a way that leverages our existing indexing and codegen machinery and will drastically reduce the amount of runtime code we need to include by moving all reductions into the main kernel function.
 
+| :memo:  NOTE: To avoid confusion with our existing system, I refer to reductions in this new system as "folds" |
+|----------------------------------------------------------------------------------------------------------------|
+
 # Proposal
 
 I propose to introduce a new `IterType` called `Fold`. Axes with this type are participating in a fold that will ultimately reduce this axis.  `IterType::Fold` follows these semantics:
@@ -96,6 +99,15 @@ without a single `ReductionOp`, we will need to associate a global TensorIndex t
 Grid reductions currently make use of a block reduction step in order to use non-participating threads in the last block to help sum the previous contributions. This is possible but it will complicate the codegen for grid reductions.
 
 # Plan
+
+- Create `IterType::Fold`, `BeginFold`, `EndFold`, `beginFold`, and `endFold` in the definition IR. Test that the semantics work, without codegen implemented.
+- Codegen for all-serial folds.
+- Codegen for warp and block folds.
+- Codegen grid folds.
+- Propagator for transforms/parallelization within a fold group.
+- Rfactor for fold groups.
+- Create an automatic scheduler for folds.
+- Detect allreduce at lowering and make this efficient (HOW?).
 
 # Possible future directions
 
