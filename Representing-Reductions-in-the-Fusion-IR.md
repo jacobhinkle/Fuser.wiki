@@ -82,3 +82,7 @@ Do we need to generate special code for broadcasting after reductions? Is this o
 ### Semaphore buffers
 
 without a single `ReductionOp`, we will need to associate a global TensorIndex to each reduction group, for each "simple" grid-parallelized loop nest (i.e. each loop only contains one expression, another grid-parallelized loop).
+
+### Grid reduction
+
+Grid reductions currently make use of a block reduction step in order to use non-participating threads in the last block to help sum the previous contributions. This is possible but it will complicate the codegen for grid reductions.
