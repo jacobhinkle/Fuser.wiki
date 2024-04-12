@@ -94,3 +94,9 @@ without a single `ReductionOp`, we will need to associate a global TensorIndex t
 ### Grid reduction
 
 Grid reductions currently make use of a block reduction step in order to use non-participating threads in the last block to help sum the previous contributions. This is possible but it will complicate the codegen for grid reductions.
+
+# Plan
+
+# Possible future directions
+
+It is tempting to build unfolding into this system. In particular, allreduce might be seen as a fused fold+unfold. Additionally, with enough flexibility we might even implement other algorithms like [parallel scan](https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda) (prefix sum) or [bitonic sort](https://developer.nvidia.com/gpugems/gpugems2/part-vi-simulation-and-numerical-algorithms/chapter-46-improved-gpu-sorting). To do this, maybe we could provide alternatives to `endFold` that would start an unfold. If an axis is both folded and unfolded, it would output an `IterType::Iteration` axis instead of `IterType::Reduction`. There are still some details missing about how to implement these algorithms with just these primitives (maybe we also need to make the indexes available as `TensorView`s or something)...
