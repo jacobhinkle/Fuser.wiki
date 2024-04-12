@@ -1,4 +1,6 @@
-**NOTE: This is a proposal to modify how we represent reductions in our IR. It does not reflect the current state of nvFuser.**
+
+| :exclamation:  NOTE: This is a proposal to modify how we represent reductions in our IR. It does not reflect the current state of nvFuser. |
+|--------------------------------------------------------------------------------------------------------------------------------------------|
 
 # Background
 
