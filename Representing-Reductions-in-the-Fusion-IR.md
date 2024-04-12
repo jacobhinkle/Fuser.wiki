@@ -103,7 +103,7 @@ Grid reductions currently make use of a block reduction step in order to use non
 - Create `IterType::Fold`, `BeginFold`, `EndFold`, `beginFold`, and `endFold` in the definition IR. Test that the semantics work, without codegen implemented.
 - Codegen for all-serial folds.
 - Codegen for warp and block folds.
-- Codegen grid folds.
+- Codegen grid folds. This includes allocating semaphore buffers in the IR at lowering so that they are properly allocated/indexed as global `TensorIndex`.
 - Propagator for transforms/parallelization within a fold group.
 - Rfactor for fold groups.
 - Create an automatic scheduler for folds.
