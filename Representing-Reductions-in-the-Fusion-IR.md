@@ -63,6 +63,10 @@ fusion->addOutput(tv11);
 
 ### Welford
 
+#### Weighted/Masked Welford
+
+In this formulation, weights can easily be used by changing `N` to a `Float` and taking it as an input. We still fold it just like we did before.
+
 # Scheduling
 
 Scheduling is slightly different with these `Fold` dimensions than with our current `ReductionOp`. In a `ReductionOp`, the order of the scheduled reduction dimensions doesn't matter, other than determining inlining with other ops; the reduction still proceeds by performing warp then block then grid reduction. Essentially that means the op itself implicitly runs a subnetwork that looks something like `[... rBx rTy rTx]`. With `Fold` dimensions, we will be generating loops for that subnetwork ourselves, so it is important that we schedule it properly.
