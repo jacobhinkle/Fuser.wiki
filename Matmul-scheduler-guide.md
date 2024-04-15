@@ -12,8 +12,33 @@ The following is pseudocode for the `scheduleMatmul` function:
 ```c++
 scheduleMatmul(TensorView* A, TensorView* B, MmaOp* mma, const std::vector<TensorView*>& outputs, MatmulParams& params) {
   // canonicalize axes of operands via merge/reorder to BMNK
-  // 
+
+  // Split operands to form CTA, warp, and instruction tiles
 }
 ```
 
 # Details
+
+## Tiling
+
+For [efficient GEMM in CUDA](https://github.com/NVIDIA/cutlass/blob/main/media/docs/efficient_gemm.md), we must employ tiling. We use three nested levels of tiling: CTA tiles, warp tiles, and instruction tiles.
+
+![Tile diagram from CUTLASS docs](https://github.com/NVIDIA/cutlass/raw/main/media/images/gemm-hierarchy-with-epilogue.png)
+
+**CTA tiles** represent the amount of work done by each CTA. For example, if the CTA tile size is 128 by 128, then the fusion's output matrix of size $M\times N$ will be partitioned into square chunks of size $128\times 128$, with each chunk computed separately by an individual CTA (or multiple in the case of split-K).
+
+**Warp tiles** represent the amount of data loaded from global memory at a time. We cannot necessarily load all the operand data for a CTA tile into registers at once, so we split it up into warp tiles, which we process serially.
+
+**Instruction tiles** are the smallest tile size, with M, N, K dimensions at most 16 (as of Ampere). These are determined by the hardware for a particular instruction. We split the warp tile into instruction tiles and pass these directly to the `mma` PTX instruction.
+
+## Circular buffering and loop rotation
+
+TODO
+
+## Shared memory epilogue unswizzling
+
+TODO
+
+## Split-K
+
+TODO
