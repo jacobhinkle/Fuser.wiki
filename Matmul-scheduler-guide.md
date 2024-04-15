@@ -1,6 +1,6 @@
 This page is intended as a high-level guide to the matmul scheduler. Its scope is confined to nvFuser; for an excellent guide to GEMMs in CUDA, please refer to the [CUTLASS documentation](https://github.com/NVIDIA/cutlass/blob/main/media/docs/efficient_gemm.md) then return here to see how we implement these using nvFuser concepts.
 
-# Matched patterns
+# Matmul patterns
 
 Currently, the matmul scheduler matches fusion segments with a single matmul, signalled by the presence of an `MmaOp` expression. Additionally, there can be an epilogue (sequence of pointwise operations involving the MmaOp output), and multiple fusion output tensors. We currently do not support pointwise prologue fusion or multiple MmaOps. We also don't directly support using the same tensor as both the A and B operand (I think?). These restrictions may be lifted in the future.
 
@@ -14,6 +14,22 @@ scheduleMatmul(TensorView* A, TensorView* B, MmaOp* mma, const std::vector<Tenso
   // canonicalize axes of operands via merge/reorder to BMNK
 
   // Split operands to form CTA, warp, and instruction tiles
+
+  // Cache and set MemoryType on smem operand buffers
+
+  // Cache and set CacheOp to ldmatrix or ldmatrix.trans for instruction tile operand buffers
+
+  // Grid swizzle
+
+  // Split K dimension for split-K
+
+  // cache smem after mma_result for epilogue unswizzling
+
+  // swizzle operand smem buffers
+
+  // inline
+
+  // set double buffering of operands and rotate the main loop if needed
 }
 ```
 
