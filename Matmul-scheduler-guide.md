@@ -21,7 +21,7 @@ scheduleMatmul(TensorView* A, TensorView* B, MmaOp* mma, const std::vector<Tenso
 
 ## Tiling
 
-For [efficient GEMM in CUDA](https://github.com/NVIDIA/cutlass/blob/main/media/docs/efficient_gemm.md), we must employ tiling. We use three nested levels of tiling: CTA tiles, warp tiles, and instruction tiles.
+For [efficient GEMM in CUDA](https://github.com/NVIDIA/cutlass/blob/main/media/docs/efficient_gemm.md), we must employ tiling. We use three nested levels of tiling: CTA tiles, warp tiles, and instruction tiles (called "thread tiles" in the diagram below).
 
 ![Tile diagram from CUTLASS docs](https://github.com/NVIDIA/cutlass/raw/main/media/images/gemm-hierarchy-with-epilogue.png)
 
