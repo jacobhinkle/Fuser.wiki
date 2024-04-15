@@ -1,4 +1,4 @@
-This page is intended as a high-level guide to the matmul scheduler.
+This page is intended as a high-level guide to the matmul scheduler. Its scope is confined to nvFuser; for an excellent guide to GEMMs in CUDA, please refer to the [CUTLASS documentation](https://github.com/NVIDIA/cutlass/blob/main/media/docs/efficient_gemm.md) then return here to see how we implement these using nvFuser concepts.
 
 # Matched patterns
 
