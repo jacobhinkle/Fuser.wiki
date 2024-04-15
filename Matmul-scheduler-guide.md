@@ -47,6 +47,8 @@ For [efficient GEMM in CUDA](https://github.com/NVIDIA/cutlass/blob/main/media/d
 
 **Instruction tiles** are the smallest tile size, with M, N, K dimensions at most 16 (as of Ampere). These are determined by the hardware for a particular instruction. We split the warp tile into instruction tiles and pass these directly to the `mma` PTX instruction.
 
+Note that the **output tile** or **epilogue tile** is of size `cta_tile.m` by `cta_tile.n` and is held in registers. The output tile register buffer is filled as we loop over the K dimension in the main loop. We then perform a separate loop (or two, if unswizzling) and store these into the global memory output.
+
 ## Circular buffering and loop rotation
 
 TODO
