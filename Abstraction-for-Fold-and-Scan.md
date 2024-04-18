@@ -1,6 +1,20 @@
-Let $(M, \cdot, e)$ be a [monoid](https://en.wikipedia.org/wiki/Monoid) whose objects are elements of the set $M$ and having binary operation $\cdot:M\times M\to M$ for which $e\in M$ is a left and right identity: $\forall x\in M, e\cdot x = x$ and $\forall x\in M, x\cdot e = x$. We will discuss associativity in this setting.
+# Monoids
 
-First, consider a rooted [binary tree](https://en.wikipedia.org/wiki/Binary_tree) $T$ where each node has at most two children which are ordered (left and right). We refer to a node without children as a "leaf". Further assume that each leaf node $l \in T$ contains a monoid element; defined by a function $d:\textrm{Leaf}(T)\to M$. Then we can define the [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)) of the data $d$ with respect to the tree $T$ by introducing a recursively-defined function $f_d: \textrm{nodes}(T)\to M$:
+Let $(M, \cdot, e)$ be a [monoid](https://en.wikipedia.org/wiki/Monoid) whose objects are elements of the set $M$ and having binary operation $\cdot:M\times M\to M$ for which $e\in M$ is a left and right identity: $\forall x\in M, e\cdot x = x$ and $\forall x\in M, x\cdot e = x$. We will discuss associativity of $\cdot$ and computation of folds and scans in this setting.
+
+# Binary trees
+
+First, consider a rooted [binary tree](https://en.wikipedia.org/wiki/Binary_tree) $T$ where each node has at most two children which are ordered (left and right). We refer to a node without children as a "leaf". 
+
+## Flattening
+
+Any rooted binary tree $T$ as we've defined it so far has a natural ordering of its leaves. The relation $\forall n, \textrm{left}(n) < \textrm{right}(n)$ is a partial order on nodes of $T$ that is total when restricted to the children of a single node. Any such partial order extends to a total order over all nodes of $T$ using lexicographic order: each node $n$ has a path from the root to that node which is a list of directions $p(n)\in \{L, R\}^m(n)$ for some $m(n)$ which is the distance between $n$ and the root of the tree. We can then extend the order to arbitrary nodes by $m < n \iff p(m) < p(n)$ where paths are compared in the natural [lexicographic order](https://en.wikipedia.org/wiki/Lexicographic_order) (note that this will order all ancestors of a node to be _less than_ that node). In particular, the tree's structure implies a total order of its leaves, meaning there is a well-defined mapping of the tree to its leaves preserving that order: we call that "flattening" the tree.
+$$
+$$
+
+# Folds
+
+Further assume that each leaf node $l \in T$ contains a monoid element; defined by a function $d:\textrm{Leaf}(T)\to M$. Then we can define the [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)) of the data $d$ with respect to the tree $T$ by introducing a recursively-defined function $f_d: \textrm{nodes}(T)\to M$:
 
 $$
 \begin{align}
@@ -16,8 +30,8 @@ $$
 
 Notice that this `fold` operation essentially takes a tree with data attached to the leaves and propagates it such that data is now defined at every node (as the value $f_d(n)$. Then it extracts the data corresponding to the root node. This is a very familiar way to represent computation (cf. [abstract syntax trees](https://en.wikipedia.org/wiki/Abstract_syntax_tree)).
 
+Consider a case where we are given an ordered array of data $x\in M^n$; i.e. $x$ consists of $n$ elements from $M$, $x[0]$ through $x[n-1]$. If we would like to reduce this to a single number, we must decide on a computational strategy for the order in which we'll apply the binary operation $\cdot$. Given that the only thing we can compute in this abstract case is that binary operation, our entire computational strategy is equivalent to a choice of binary tree $T$ and a bijective mapping from its leaves to $x$. We call any mapping from $M^n$ to a binary tree with $n$ leaves an "$n$-unflatten".
 
-TODO: generalize to nodes with 1 child.
 
 ### Sequential sum
 
