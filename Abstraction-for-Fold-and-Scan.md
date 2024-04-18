@@ -1,4 +1,4 @@
-# Monoids
+# Magmas and monoids
 
 Let $(M, \cdot, e)$ be a unital [magma](https://en.wikipedia.org/wiki/Magma_(algebra)); that is, $M$ is a set over which the binary operation $\cdot: M\times M\to M$ is closed and with respect to which $e\in M$ is a left and right identity. Note that a [monoid](https://en.wikipedia.org/wiki/Monoid) is a unital magma whose operation is also associative. We will discuss associativity of $\cdot$ and computation of folds and scans in this setting. However, unless stated associativity is not required for most of this document.
 
@@ -21,7 +21,7 @@ $$
 
 # Folds
 
-Further assume that each leaf node $l \in T$ contains a monoid element; defined by a function $d:\textrm{Leaf}(T)\to M$. Then we can define the [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)) of the data $d$ with respect to the tree $T$ by introducing a recursively-defined function $f_d: \textrm{nodes}(T)\to M$:
+Further assume that each leaf node $l \in T$ contains an element of $M$ determined by some given function $d:\textrm{Leaf}(T)\to M$. Then we can define the [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)) of the data $d$ with respect to the tree $T$ by introducing a recursively-defined function $f_d: \textrm{nodes}(T)\to M$:
 
 $$
 \begin{align}
