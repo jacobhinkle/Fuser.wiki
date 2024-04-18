@@ -1,6 +1,6 @@
 # Monoids
 
-Let $(M, \cdot, e)$ be a [monoid](https://en.wikipedia.org/wiki/Monoid) whose objects are elements of the set $M$ and having binary operation $\cdot:M\times M\to M$ for which $e\in M$ is a left and right identity: $\forall x\in M, e\cdot x = x$ and $\forall x\in M, x\cdot e = x$. We will discuss associativity of $\cdot$ and computation of folds and scans in this setting.
+Let $(M, \cdot, e)$ be a unital [magma](https://en.wikipedia.org/wiki/Magma_(algebra)); that is, $M$ is a set over which the binary operation $\cdot: M\times M\to M$ is closed and with respect to which $e\in M$ is a left and right identity. Note that a [monoid](https://en.wikipedia.org/wiki/Monoid) is a unital magma whose operation is also associative. We will discuss associativity of $\cdot$ and computation of folds and scans in this setting. However, unless stated associativity is not required for most of this document.
 
 # Binary trees
 
