@@ -13,6 +13,8 @@ This document is a proposal for a new more general reduction representation that
 
 # Proposal
 
+For more detailed background on the general problems we are trying to solve, see [[Abstraction for Fold and Scan]].
+
 I propose to introduce a new `IterType` called `Fold`. Axes with this type are participating in a fold that will ultimately reduce this axis.  `IterType::Fold` follows these semantics:
 
 - There is only one op that introduces `IterType::Fold` called `std::pair<TensorView*, TensorView*> beginFold(TensorView* tv, Val* init, const std::vector<int>& dims)` and associated expr called `BeginFold` with two inputs and two outputs. Note that `init` can be a scalar or a `TensorView`. The two outputs are `TensorView`s with the same shape as `tv` but with the axes specified by `dims` having `Fold` as their `IterType`; they represent the previous reduction value (or init) and the current input value, respectively.
