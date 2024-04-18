@@ -21,7 +21,7 @@ $$
 
 # Folds
 
-Further assume that each leaf node $l \in T$ contains an element of $M$ determined by some given function $d:\textrm{Leaf}(T)\to M$. Then we can define the [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)) of the data $d$ with respect to the tree $T$ by introducing a recursively-defined function $f_d: \textrm{nodes}(T)\to M$:
+Further assume that each leaf node $l \in T$ contains an element of $M$ determined by some given function $d:\textrm{leaves}(T)\to M$. Then we can define the [fold](https://en.wikipedia.org/wiki/Fold_(higher-order_function)) of the data $d$ with respect to the tree $T$ by introducing a recursively-defined function $f_d: \textrm{nodes}(T)\to M$:
 
 $$
 \begin{align}
