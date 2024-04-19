@@ -17,9 +17,9 @@ For more detailed background on the general problems we are trying to solve, see
 
 I propose to introduce a new `IterType` called `Fold`. Axes with this type are participating in a fold that will ultimately reduce this axis.  `IterType::Fold` follows these semantics:
 
-- There is only one op that introduces `IterType::Fold` called `std::pair<TensorView*, TensorView*> beginFold(TensorView* tv, Val* init, const std::vector<int>& dims)` and associated expr called `BeginFold` with two inputs and two outputs. Note that `init` can be a scalar or a `TensorView`. The two outputs are `TensorView`s with the same shape as `tv` but with the axes specified by `dims` having `Fold` as their `IterType`; they represent the previous reduction value (or init) and the current input value, respectively.
+- There is only one op that introduces `IterType::Fold` called `std::pair<std::vector<TensorView*>, std::vector<TensorView*>> beginFold(std::vector<TensorView*> tvs, std::vector<Val*> inits, const std::vector<int>& dims)` and associated expr called `BeginFold`. Note that each element of `inits` can be a scalar or a `TensorView`. The lenght of the inputs must match, and matches both of the output vectors. The two outputs are vectors of `TensorView`s with the same shape as their corresponding `tv` but with the axes specified by `dims` having `Fold` as their `IterType`; they represent the previous reduction value (or init) and the current input value, respectively.
 - Fusion outputs cannot have any `IterType::Fold` axes.
-- There is only one op that can consume `IterType::Fold` axes called `TensorView* endFold(TensorView* fold_tv, BeginFold* begin)`. It has an associated IR node called `EndFold`. The output `TensorView*` is the same shape as `fold_tv` but all `IterType::Fold` dimensions corresponding to `begin` are converted to `IterType::Reduction`. This closes the "loop" while maintaining the DAG property of the fusion by setting an attribute on `begin` pointing to `fold_tv`; this lets us codegen a loop that updates the reduction value for the next iteration.
+- There is only one op that can consume `IterType::Fold` axes called `std::vector<TensorView*> endFold(std::vector<TensorView*> fold_tvs, BeginFold* begin)`. It has an associated IR node called `EndFold`. The output `TensorView*`s are the same shape as those in `fold_tvs` but all `IterType::Fold` dimensions corresponding to `begin` are converted to `IterType::Reduction`. This closes the "loop" while maintaining the DAG property of the fusion by setting an attribute on `begin` pointing to `fold_tv`; this lets us codegen a loop that updates the reduction value for the next iteration. Note that at that point `Fusion` represents an [abstract semantic graph](https://en.wikipedia.org/wiki/Abstract_semantic_graph) with cycles instead of a DAG.
 - Ops propagate `IterType::Fold` in the same way they propagate `IterType::Iteration`. That means we form connected sub-DAGs that I'll refer to as "reduction groups".
 - *Reduction groups can be nested* (This is TBD, and needs a motivating example, but it seems possible).
 - `TensorView`s in a producer-consumer pair must be inlined at a position not left of their inner-most `IterType::Fold` axis. This is because we must generate a single loop for each axis in a reduction group.
@@ -31,6 +31,12 @@ I propose to introduce a new `IterType` called `Fold`. Axes with this type are p
 
 ```c++
 auto tv0 = makeSymbolicTensor(3); // [ iS0{i0} iS1{i1} iS2{i2} ]
+/* Note below I'm using a helper signature that looks like
+ *   std::pair<TensorView*, TensorView*> beginFold(TensorView* tv, TensorView* init, const std::vector<int64_t>& dims) {
+ *     const auto& [curtv, nexttv] = beginFold({tv}, {init}, dims);
+ *     return {curtv, nexttv};
+ *   }
+ */
 auto& [tv1, tv2] = beginFold(tv0, fusion->zeroVal(), {1});
 // tv1 [ iS3{i0} fS4{i1} iS5{i2} ] represents the current reduction (initialized to zeroVal)
 // tv2 [ iS6{i0} fS7{i1} iS8{i2} ] represents a particular value of tv0 contributing to the sum
