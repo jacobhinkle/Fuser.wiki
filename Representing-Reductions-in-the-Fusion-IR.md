@@ -52,13 +52,19 @@ Of course this would be implemented inside the `sum` op. However, writing it thi
 
 ```c++
 auto tv0 = makeSymbolicTensor(3); // [ iS0{i0} iS1{i1} iS2{i2} ]
-auto& [tv1, tv2] = beginFold(tv0, IrBuilder::create<Val>(-std::numeric_limits<double>::infinity(), {1});
-// tv1 [ iS3{i0} fS4{i1} iS5{i2} ]
-// tv2 [ iS6{i0} fS7{i1} iS8{i2} ]
 // Now we generate a tensor representing the position of each element along axis 1
 auto tv3 = iota(tv0->axis(1)->extent()); // [ iS9{i1} ]
 auto tv4 = broadcast(tv3, {true, false, true}); // [ bS10{1} iS11{i1} bS12{1} ]
-auto& [tv5, tv6] = beginFold(tv4, IrBuilder::create<Val>(-1), {1});
+auto& [curtvs, nexttvs] = beginFold(
+    {tv0, tv4},
+    {IrBuilder::create<Val>(-std::numeric_limits<double>::infinity(), IrBuilder::create<Val>(-1)},
+    {1});
+auto tv1 = curtvs.at(0);
+auto tv2 = nexttvs.at(1);
+auto tv5 = curtvs.at(2);
+auto tv6 = nexttvs.at(3)
+// tv1 [ iS3{i0} fS4{i1} iS5{i2} ]
+// tv2 [ iS6{i0} fS7{i1} iS8{i2} ]
 // tv5 [ iS13{i0} fS14{i1} iS15{i2} ]
 // tv6 [ iS16{i0} fS17{i1} iS18{i2} ]
 // condition that determines if we should update max/argmax
@@ -68,8 +74,7 @@ auto tv8 = where(tv7, tv2, tv1); // [ iS22{i0} fS23{i1} iS24{i2} ]
 // updated position
 auto tv9 = where(tv7, tv6, tv5); // [ iS25{i0} fS26{i1} iS27{i2} ]
 // Close the loops
-auto tv10 = endFold(tv8, tv1->definition()->as<BeginFold>()); // [ iS28{i0} rS29{i1} iS30{i2} ]
-auto tv11 = endFold(tv9, tv5->definition()->as<BeginFold>()); // [ iS31{i0} rS32{i1} iS33{i2} ]
+auto& [tv10, tv11] = endFold({tv8, tv9}, tv1->definition()->as<BeginFold>()); // [ iS28{i0} rS29{i1} iS30{i2} ], [ iS31{i0} rS32{i1} iS33{i2} ]
 fusion->addOutput(tv10);
 fusion->addOutput(tv11);
 ```
