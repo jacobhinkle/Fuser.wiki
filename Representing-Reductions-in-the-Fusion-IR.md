@@ -125,3 +125,35 @@ Grid reductions currently make use of a block reduction step in order to use non
 # Possible future directions
 
 It is tempting to build unfolding into this system. In particular, allreduce might be seen as a fused fold+unfold. Additionally, with enough flexibility we might even implement other algorithms like [parallel scan](https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda) (prefix sum) or [bitonic sort](https://developer.nvidia.com/gpugems/gpugems2/part-vi-simulation-and-numerical-algorithms/chapter-46-improved-gpu-sorting). To do this, maybe we could provide alternatives to `endFold` that would start an unfold. If an axis is both folded and unfolded, it would output an `IterType::Iteration` axis instead of `IterType::Reduction`. There are still some details missing about how to implement these algorithms with just these primitives (maybe we also need to make the indexes available as `TensorView`s or something)...
+
+## Scan (prefix sum)
+
+We could potentially use a similar abstraction to represent scan. We could have an argument that determines whether the `IterType::Fold` axes are converted to `Reduction` or `Iteration`, with `Iteration` indicating that this fold is a scan. We could then lower this differently by reversing for loops and using parallel trees that end at rank 0 (which is how we currently do reductions). Otherwise we could proceed forward through serial loops and use parallel reductions that end at rank `n-1` (which we don't yet support).
+
+One issue with this approach is that if implemented naively it would not support scans that are larger than one wave, since we would need to have a butterfly communication pattern that waits on the final rank to be computed between stages. For example, we would wait for the down sweep to collect the total sum into rank `n-1` before starting the up sweep which requires all the ranks to compute their entries. If there is more than one wave this will cause a deadlock between the sweeps.
+
+Instead, we should take care to implement the grid butterfly communication in such a way that only the required lower ranks must post their data before the second sweep can take place. In fact it would be great if we could reduce the global memory requirement by overwriting the data for those lower ranks when needed, while ascending levels of the tree. Note that usually we would use two kernels to do this: see [^1] (section 39.2.4) where they discuss saving off the partial scan results for each block then performing another scan over those block sums, then adding that scan to every element in the original partial scan results. Below is an alternative that runs in a single kernel and might be slower.
+
+For example, suppose we have `N` blocks that each have a single value `x[i]` in local memory and we need to compute an inclusive prefix sum for those (for example `x[i]` could be the total sum for that block). Also assume there is at least a whole warp of threads available to help out in each of those blocks.
+
+- Use two global work buffers: `partials` and `swept_phase`. The `swept_phase` tensor has one entry for each element in `partials` and is zero-initialized.
+- (Up sweep) initialize `s = 1` and loop while `s <= i`:
+  - Wait for `swept_phase[i-s] == 1`
+  - Update `x[i] = binOp(partials[i], x[i])`
+  - Set `s *= 2`
+- write `x[i]` to `partials[i]`
+- set `swept_phase[i] = 1`
+- (Down sweep) loop
+  - If `i % 2 == 0`:
+    - Wait for `swept_phase[i-1] == 2` then add it. Write result (TODO: what condition? Usually not needed) and set `swept_phase[i] = 2`.
+    - Does that need to be written to a separate array?? We don't want WAW between earlier downsweeps and later upsweeps.
+  - 
+The above should be enough to implement this scheme from [wikipedia's article on prefix sum](https://en.wikipedia.org/wiki/Prefix_sum):
+
+![](https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Prefix_sum_16.svg/300px-Prefix_sum_16.svg.png)
+
+### Multi-op scan (multi-kernel)
+
+It will probably be more efficient in some cases to segment the Fusion and launch multiple kernels to complete the scan. This is because we would ideally like to do block scans then scan those block reductions and finally add the block-wise scan output to the original block scans. This is pretty tricky to do, but we could potentially represent it in the fusion with multiple IR fold groups by rfactoring. This would need to be done in conjunction with segmentation in order to generate multiple kernels, just like how two-kernel split-K works.
+
+[^1]: https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda
