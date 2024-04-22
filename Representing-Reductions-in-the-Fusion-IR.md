@@ -143,14 +143,23 @@ For example, suppose we have `N` blocks that each have a single value `x[i]` in 
   - Set `s *= 2`
 - write `x[i]` to `partials[i]`
 - set `swept_phase[i] = 1`
-- (Down sweep) loop
-  - If `i % 2 == 0`:
-    - Wait for `swept_phase[i-1] == 2` then add it. Write result (TODO: what condition? Usually not needed) and set `swept_phase[i] = 2`.
-    - Does that need to be written to a separate array?? We don't want WAW between earlier downsweeps and later upsweeps.
-  - 
+- (Down sweep)
+  - Mask out all but the least significant bit of `i+1`. Call this number `t`. This is basically how we find the "alignment" of the number `i+1`.
+  - If `t == i`
+    - set `swept_phase[i] = 2` if there are more uses of this. Otherwise set `swept_phase[i] = 0` to clean up the semaphore.
+  - Otherwise
+    - wait for `swept_phase[i-t] == 2`.
+    - set `x[i] = binOp(partials[i - t], x[i])`.
+    - If (condition that this is the last use of `partials[i-t]`)
+      - set `swept_phase[i-t] = 0`.
+    - Otherwise (there are more uses of this partial sum)
+      - write `partials[i] = x[i]` and set `swept_phase[i] = 2`.
+
 The above should be enough to implement this scheme from [wikipedia's article on prefix sum](https://en.wikipedia.org/wiki/Prefix_sum):
 
 ![](https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Prefix_sum_16.svg/300px-Prefix_sum_16.svg.png)
+
+How do we know when there are more uses of a number at position `i-t`? We can look at the position of the least significant bit to find that out. If `t == 1` then we are done with `partials[i - t]`. These are always the last ones to access a value (see diagram).
 
 ### Multi-op scan (multi-kernel)
 
