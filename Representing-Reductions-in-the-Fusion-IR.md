@@ -168,9 +168,11 @@ How do we know when there are more uses of a number at position `i-t`? We can lo
 
 #### Parallel exclusive scan
 
-In order to combine inner scans with outer scans, we first do the inner scan, then we collect the inner sums and do an outer exclusive scan, adding the result to every element of the inner scan result. A parallel scan is given in [^1] but uses two kernels. Still, their figure is illustrative:
+In order to combine inner scans with outer scans, we first do the inner scan, then we collect the inner sums and do an outer exclusive scan, adding the result to every element of the inner scan result. A parallel scan is given in [^1] but uses two kernels. Still, their figure for an exclusive scan down sweep is illustrative:
 
 ![](https://developer.download.nvidia.com/books/gpugems3/39fig04.jpg)
+
+Note that the top row is the same as the up-sweep result from an inclusive scan.
 
 - 
 
