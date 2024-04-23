@@ -174,7 +174,9 @@ In order to combine inner scans with outer scans, we first do the inner scan, th
 
 Note that the top row is the same as the up-sweep result from an inclusive scan.
 
-- 
+TODO: Analyze the scan above which uses multiple kernels (see below)
+
+Consider what happens if we pre-compose a shift to the right by one index in the up-sweep phase of the inclusive scan. If we did that and used the exact same down-sweep, we would wind up with an exclusive scan. But notice that the first stage of the up-sweep consists of all odd ranks adding the element to their left to their own value. Shifting to the right would mean that every odd rank would add `x[i-2]` with `x[i-1]` instead, meaning we would do double the communication in the first stage, which is the heaviest IO stage of the whole scan. Instead, we can just redefine that stage such that every _even_ element adds the element to its left then places the result in the position to its _right_ in the work buffer. After that first stage, the algorithm would proceed as normal.
 
 ### Multi-op scan (multi-kernel)
 
