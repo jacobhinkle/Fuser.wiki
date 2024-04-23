@@ -134,7 +134,9 @@ One issue with this approach is that if implemented naively it would not support
 
 Instead, we should take care to implement the grid butterfly communication in such a way that only the required lower ranks must post their data before the second sweep can take place. In fact it would be great if we could reduce the global memory requirement by overwriting the data for those lower ranks when needed, while ascending levels of the tree. Note that usually we would use two kernels to do this: see [^1] (section 39.2.4) where they discuss saving off the partial scan results for each block then performing another scan over those block sums, then adding that scan to every element in the original partial scan results. Below is an alternative that runs in a single kernel and might be slower.
 
-For example, suppose we have `N` blocks that each have a single value `x[i]` in local memory and we need to compute an inclusive prefix sum for those (for example `x[i]` could be the total sum for that block). Also assume there is at least a whole warp of threads available to help out in each of those blocks.
+#### Parallel inclusive scan
+
+Suppose we have `N` blocks that each have a single value `x[i]` in local memory and we need to compute an inclusive prefix sum for those (for example `x[i]` could be the total sum for that block). Also assume there is at least a whole warp of threads available to help out in each of those blocks.
 
 - Use two global work buffers: `partials` and `swept_phase`. The `swept_phase` tensor has one entry for each element in `partials` and is zero-initialized.
 - (Up sweep) initialize `s = 1` and loop
@@ -163,6 +165,14 @@ The above should be enough to implement this scheme from [wikipedia's article on
 ![](https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Prefix_sum_16.svg/300px-Prefix_sum_16.svg.png)
 
 How do we know when there are more uses of a number at position `i-t`? We can look at the position of the least significant bit to find that out. If `t == 1` then we are done with `partials[i - t]`. These are always the last ones to access a value (see diagram). TODO: handle sizes that are not a power of two in this condition.
+
+#### Parallel exclusive scan
+
+In order to combine inner scans with outer scans, we first do the inner scan, then we collect the inner sums and do an outer exclusive scan, adding the result to every element of the inner scan result. A parallel scan is given in [^1] but uses two kernels. Still, their figure is illustrative:
+
+![](https://developer.download.nvidia.com/books/gpugems3/39fig04.jpg)
+
+- 
 
 ### Multi-op scan (multi-kernel)
 
