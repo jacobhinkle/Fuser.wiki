@@ -137,29 +137,32 @@ Instead, we should take care to implement the grid butterfly communication in su
 For example, suppose we have `N` blocks that each have a single value `x[i]` in local memory and we need to compute an inclusive prefix sum for those (for example `x[i]` could be the total sum for that block). Also assume there is at least a whole warp of threads available to help out in each of those blocks.
 
 - Use two global work buffers: `partials` and `swept_phase`. The `swept_phase` tensor has one entry for each element in `partials` and is zero-initialized.
-- (Up sweep) initialize `s = 1` and loop while `s <= i`:
+- (Up sweep) initialize `s = 1` and loop
+  - If `s > i` or `s & i == 0` break (i.e. loop through all consecutive high bits starting at least significant.
   - Wait for `swept_phase[i-s] == 1`
   - Update `x[i] = binOp(partials[i], x[i])`
-  - Set `s *= 2`
+  - Set `s <<= 1`
 - write `x[i]` to `partials[i]`
 - set `swept_phase[i] = 1`
 - (Down sweep)
-  - Mask out all but the least significant bit of `i+1`. Call this number `t`. This is basically how we find the "alignment" of the number `i+1`.
-  - If `t == i`
-    - set `swept_phase[i] = 2` if there are more uses of this. Otherwise set `swept_phase[i] = 0` to clean up the semaphore.
+  - Mask out all but the least significant bit of `i+1`. Call this number `t = (i + 1) & (~ i)`. This is basically how we find the "alignment" of the number `i + 1`.
+  - If `t == i + 1`
+    - set `swept_phase[i] = 2` if there are more uses of this (i.e. if `t != 1`, see below). Otherwise set `swept_phase[i] = 0` to clean up the semaphore.
   - Otherwise
-    - wait for `swept_phase[i-t] == 2`.
+    - wait for `swept_phase[i - t] == 2`.
     - set `x[i] = binOp(partials[i - t], x[i])`.
-    - If (condition that this is the last use of `partials[i-t]`)
+    - If (condition that this is the last use of `partials[i-t]` i.e. `t == 1` with caveats, see below)
       - set `swept_phase[i-t] = 0`.
     - Otherwise (there are more uses of this partial sum)
       - write `partials[i] = x[i]` and set `swept_phase[i] = 2`.
+
+Notice that we can actually use half of the work space since we only need to communicate half of the values in each phase. We can accomplish this by simply replacing `partial[i]` with `partial[i / 2]` in the above algorithm and using half as large an allocation.
 
 The above should be enough to implement this scheme from [wikipedia's article on prefix sum](https://en.wikipedia.org/wiki/Prefix_sum):
 
 ![](https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Prefix_sum_16.svg/300px-Prefix_sum_16.svg.png)
 
-How do we know when there are more uses of a number at position `i-t`? We can look at the position of the least significant bit to find that out. If `t == 1` then we are done with `partials[i - t]`. These are always the last ones to access a value (see diagram).
+How do we know when there are more uses of a number at position `i-t`? We can look at the position of the least significant bit to find that out. If `t == 1` then we are done with `partials[i - t]`. These are always the last ones to access a value (see diagram). TODO: handle sizes that are not a power of two in this condition.
 
 ### Multi-op scan (multi-kernel)
 
