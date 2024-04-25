@@ -57,7 +57,7 @@ rFactoring the outer axes gives an incorrect result unless the binary operation 
 
 ## Axis reordering
 
-The leaf domain determines the order in which we loop over elements in a tensor. As mentioned above, the rfactor domain indicates the order in which we need to perform an associative non-commutative reduction. Still, one could imagine that we could perform a an outer reduction first then adjust it in some way that we can do the inner reduction afterword and preserve correctness. However, this is not possible for the same reason rfactor can only be applied to inner axes for non-commutative reductions. In other words, **a multidimensional reduction computes the same result as a sequence of single-axis reductions in inner-to-outer order.** In fact, computationally this is usually what is actually done, with these reductions fully inlined with one another.
+The leaf domain determines the order in which we loop over elements in a tensor. As mentioned above, the rfactor domain indicates the order in which we need to perform an associative non-commutative reduction. Still, one could imagine that we could perform a an outer reduction first then adjust it in some way that we can do the inner reduction afterword and preserve correctness. However, this is not possible for the same reason rfactor can only be applied to inner axes for non-commutative reductions. In other words, **a multidimensional reduction computes the same result as a sequence of single-axis reductions in inner-to-outer order.** In fact, computationally this is usually what is actually done, with these reductions fully inlined with one another, except we reorder grid dimensions to be outside block parallelized dimensions.
 
 ## Scans
 
