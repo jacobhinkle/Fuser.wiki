@@ -87,9 +87,9 @@ This is incorrect since we have swapped $b$ and $c$. Note that it is incorrect e
 
 To summarize, these are the supported scheduling operations (columns) for each definitional op (rows):
 
-|            | outer rFactor | reorder |
-|------------|---------------|---------|
-| assoc. reduction | no | no |
-| assoc. + comm. reduction | yes | yes |
-| assoc. scan | no | no |
-| assoc. + comm. scan | no | no |
+|            | split | inner rFactor | outer rFactor | reorder |
+|------------|-------|---------------|---------------|---------|
+| assoc. reduction | yes | yes | no | no |
+| assoc. + comm. reduction | yes | yes | yes | yes |
+| assoc. scan | yes | yes | no | no |
+| assoc. + comm. scan | yes | yes | no | no |
