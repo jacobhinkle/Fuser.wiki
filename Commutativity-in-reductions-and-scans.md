@@ -23,17 +23,40 @@ auto t1 = reduce(t0, {0, 1});
 // t1: [ rS0{2} rS1{2} ]
 ```
 
-Associativity implies that all of the following are equal:
+The ordering of inner and outer axes means that there is an implicit lexicographic ordering to elements of any tensor in nvfuser; in this case that ordering is simply $a, b, c, d$. A multidimensional reduction must preserve that order when feeding into the binary operation. Associativity implies that all of the following are equal:
 
 $$
 \begin{align}
 ((a\cdot b)\cdot c)\cdot d&\quad \mbox{(left association)} \\
 a\cdot(b\cdot(c\cdot d)) &\quad \mbox{(right association)} \\
-(a\cdot b)\cdot (c\cdot d) &\quad \mbox{(hierarchical reduction)}
-\end{align}
+(a\cdot b)\cdot (c\cdot d) &\quad \mbox{(hierarchical reduction)} \\
+(a\cdot (b\cdot c))\cdot d & \\
+a\cdot((b\cdot c)\cdot d) &
+\end{align}.
 $$
 
+These are all of the possible patterns (ignoring the fact that we can multiply any element by the identity if one exists). For an associative operation we commonly omit the parentheses because the result is independent of them; parentheses are merely a computational detail. Also notice that the "hierarchical reduction" above corresponds to
+
+```c++
+tv1->rFactor({1}); // reduce inner axis before outer axis
+```
+
+What we cannot do generally is reorder elements. For example, this is not necessarily equal to the desired reduction:
+
+$$
+(a\cdot c)\cdot (b\cdot d)
+$$
+
+Since the operation is associative this is the element $a\cdot c \cdot b \cdot d$ and it's easy to see that we have swapped elements $b$ and $c$ compared to the correct reduction value $a\cdot b \cdot c \cdot d$. However, notice that this is equivalent to the following computation:
+
+```c++
+tv1->rFactor({0}); // reduce axis 0 then axis 1
+```
+
+rFactoring the outer axes gives an incorrect result unless the binary operation is commutative. To summarize, **the implicit lexicographic ordering of tensor elements means unless the operation is commutative we can only rfactor inner axes**.
 
 ## Axis reordering
+
+The leaf domain determines the order in which we loop over elements in a tensor. As mentioned above, the rfactor domain indicates the order in which we need to perform an associative non-commutative reduction. Still, one could imagine that we could perform a an outer reduction first then adjust it in some way that we can do the inner reduction afterword and preserve correctness. However, this is not possible for the same reason rfactor can only be applied to inner axes for non-commutative reductions. In other words, **a multidimensional reduction computes the same result as a sequence of single-axis reductions in inner-to-outer order.**
 
 ## Scans
