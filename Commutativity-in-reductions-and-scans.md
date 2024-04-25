@@ -1,4 +1,4 @@
-The usual reduction operations (`sum`, `prod`, `min`, and `max` as well as their bitwise counterparts) are all __commutative__, meaning for all $x$ and $y$, $x \cdot y = y \cdot x$ where $\cdot$ represents the particular binary operation. In this note, I'll show what this entails and what we lose when studying _non-commutative_ binary operations.
+The usual reduction operations (`sum`, `prod`, `min`, and `max` as well as their bitwise counterparts) all use __commutative__ operations, meaning for all $x$ and $y$, $x \cdot y = y \cdot x$ where $\cdot$ represents the particular binary operation. In this note, I'll show what this entails and what we lose when studying _non-commutative_ binary operations in relation to reduce and scan.
 
 ## Example problem
 
