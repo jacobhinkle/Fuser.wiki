@@ -80,3 +80,5 @@ a & a\cdot c\cdot b \\
 a\cdot c & a\cdot c \cdot b \cdot d
 \end{array}\right).
 $$
+
+This is incorrect since we have swapped $b$ and $c$. Note that it is incorrect even if $\cdot$ is commutative. In other words, **it is never safe to reorder axes or perform outer rFactor of a multi-dimensional scan operation**.
