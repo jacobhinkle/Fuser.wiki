@@ -60,3 +60,23 @@ rFactoring the outer axes gives an incorrect result unless the binary operation 
 The leaf domain determines the order in which we loop over elements in a tensor. As mentioned above, the rfactor domain indicates the order in which we need to perform an associative non-commutative reduction. Still, one could imagine that we could perform a an outer reduction first then adjust it in some way that we can do the inner reduction afterword and preserve correctness. However, this is not possible for the same reason rfactor can only be applied to inner axes for non-commutative reductions. In other words, **a multidimensional reduction computes the same result as a sequence of single-axis reductions in inner-to-outer order.**
 
 ## Scans
+
+We are used to thinking of scans in a single dimension. However, we can define scans over multiple dimensions using the lexicographic ordering. For our example above, this would be
+
+$$
+\mathrm{inclusiveScan}(T, \lbrace 0, 1\rbrace) = 
+\left(\begin{array}{cc}
+a & a\cdot b \\
+a\cdot b \cdot c & a \cdot b\cdot c \cdot d
+\end{array}\right).
+$$
+
+If we reordered the axes, we would instead compute this, which is incorrect:
+
+$$
+\mathrm{inclusiveIncorrectScan}(T, \lbrace 0, 1\rbrace) = 
+\left(\begin{array}{cc}
+a & a\cdot c\cdot b \\
+a\cdot c & a\cdot c \cdot b \cdot d
+\end{array}\right).
+$$
