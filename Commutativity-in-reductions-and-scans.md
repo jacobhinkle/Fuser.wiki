@@ -2,7 +2,7 @@ The usual reduction operations (`sum`, `prod`, `min`, and `max` as well as their
 
 ## Example problem
 
-As a simple example, consider a case where we are given a 2D array $T\in M^{2\times 2}$ whose entries are $a,b,c,d\in M$ for some space $M$:
+As a simple example, consider a case where we are given a 2D array $T\in M^{2\times 2}$ whose entries are $a,b,c,d\in M$ for some set $M$:
 
 $$
 M = \left(\begin{array}{cc}
