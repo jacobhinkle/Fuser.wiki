@@ -82,3 +82,14 @@ a\cdot c & a\cdot c \cdot b \cdot d
 $$
 
 This is incorrect since we have swapped $b$ and $c$. Note that it is incorrect even if $\cdot$ is commutative. In other words, **it is never safe to reorder axes or perform outer rFactor of a multi-dimensional scan operation**.
+
+# Summary
+
+To summarize, these are the supported scheduling operations (columns) for each definitional op (rows):
+
+|            | outer rFactor | reorder |
+|------------|---------------|---------|
+| assoc. reduction | no | no |
+| assoc. + comm. reduction | yes | yes |
+| assoc. scan | no | no |
+| assoc. + comm. scan | no | no |
