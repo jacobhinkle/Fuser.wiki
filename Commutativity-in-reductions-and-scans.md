@@ -27,9 +27,9 @@ Associativity implies that all of the following are equal:
 
 $$
 \begin{align}
-((a\cdot b)\cdot c)\cdot d&\quad \mbox{left association} \
-a\cdot(b\cdot(c\cdot d)) &\quad \mbox{right association} \
-(a\cdot b)\cdot (c\cdot d) &\quad \mbox{hierarchical reduction}
+((a\cdot b)\cdot c)\cdot d&\quad \mbox{(left association)} \\
+a\cdot(b\cdot(c\cdot d)) &\quad \mbox{(right association)} \\
+(a\cdot b)\cdot (c\cdot d) &\quad \mbox{(hierarchical reduction)}
 \end{align}
 $$
 
